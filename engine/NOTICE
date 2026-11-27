@@ -1,0 +1,57 @@
+ADD A VALVE ENGINE · 版权与来源声明（NOTICE）
+=============================================
+
+本库（ADD A VALVE ENGINE，下称「本库」）整体以 GNU Affero General Public License
+v3.0 或更新版本（AGPL-3.0-or-later）分发，全文见同目录 LICENSE。
+
+本库不自行重新授权任何第三方代码。逐层来源与授权如下。
+
+1) L0 · 上游核心算法
+   仓库：https://github.com/Zhou1019-1/sound-effect-ADD-A-VALVE
+   提交：5eceda34cfd3da71b8fdd8bc59281892ec1ec902（Initial release: ADD A VALVE v0.1.0）
+   作者：Zhou1019-1
+   许可：AGPL-3.0
+   范围：upstream/src/dsp/ValveParameters.h
+         upstream/src/dsp/ValveProcessor.h
+         upstream/src/dsp/ValveProcessor.cpp
+         upstream/src/audio/Metering.h
+         upstream/src/audio/Metering.cpp
+   状态：**逐字节原样复制并使用**，未做任何修改。
+         完整性校验：node build/verify-upstream.mjs（sha256）
+   授权：本库维护者（YG）已就本项目的使用获得原作者**书面授权**。
+         该授权不改变上述代码的 AGPL-3.0 授权属性，也不构成对上游作者权利的限制。
+
+2) L1 · 第三方 DSP
+   项目：JUCE 8.0.8（https://github.com/juce-framework/JUCE，tag 8.0.8）
+   版权：Raw Material Software Limited
+   许可：AGPLv3 / 商业双授权（本库按 AGPLv3 使用）
+   范围：third_party/juce-8.0.8/**（36 个文件）
+   状态：**逐字节原样复制**，原始授权头完整保留。
+         完整性校验：node build/verify-third-party.mjs（sha256 清单
+         third_party/juce-8.0.8.sha256）
+
+3) L2 · 平台层
+   platform/juce_platform.h
+   本库自写，只提供容器与声明（Array / OwnedArray / ReferenceCountedArray /
+   HeapBlock / AudioBuffer / AbstractFifo / Range / Decibels / 对齐工具），
+   **不含任何会改变采样值的算法**。以 AGPL-3.0-or-later 分发。
+   边界由 node build/check-boundary.mjs 机器校验。
+
+4) L3 · C ABI 胶水
+   wasm/addavalve_wasm.cpp
+   本库自写，只做内存视图、参数与错误码映射。以 AGPL-3.0-or-later 分发。
+
+5) L4 · JS 门面 / WebAudio 封装 / AudioWorklet
+   js/engine.mjs、js/audio.mjs、js/wasm-loader.mjs、js/addavalve-worklet.js
+   本库自写，只做调度与数据搬运，不含 DSP。以 AGPL-3.0-or-later 分发。
+
+对外版本声明（三段）
+-------------------
+    upstream@5eceda3 + juce@8.0.8 + shim@2（纯接线）
+    替换清单（本库用自写代码替代上游/第三方算法的条目）：无
+
+商业授权提示
+-----------
+AGPL-3.0 对网络服务场景有源码提供义务。如需在闭源或无法满足 AGPL 条款的场景
+使用 JUCE 部分，应自行向 Raw Material Software 取得 JUCE 商业授权；上游 L0
+部分的使用范围请与原作者确认。

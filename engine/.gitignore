@@ -1,0 +1,25 @@
+# JUCE 8.0.8 默认随仓库提交（37 文件 / 602 KB，逐字节原文 + sha256 清单，便于审计）。
+# 若你不想带第三方源码：把下面两行取消注释，然后 node tools/fetch-juce.mjs
+# third_party/juce-8.0.8/
+# third_party/
+
+# 构建产物
+build/zig-global/
+build/zig-local/
+build/*.exe
+build/*.o
+build/*.obj
+build/*.lib
+build/*.pdb
+build/*.wasm
+build/nulltest/
+dist/
+!dist/addavalve.wasm
+
+# 编辑器 / 系统
+.vs/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
