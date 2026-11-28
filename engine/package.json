@@ -1,0 +1,107 @@
+{
+  "name": "add-a-valve-engine",
+  "version": "1.0.0",
+  "description": "ADD A VALVE 胆机染色引擎：上游 DSP（AGPL-3.0，作者书面授权）+ JUCE 8.0.8 逐字节编译成 WebAssembly，提供同步处理、计量与 WebAudio 接入。会改变采样值的代码 0 行自写。",
+  "type": "module",
+  "main": "./js/engine.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./js/engine.mjs",
+      "default": "./js/engine.mjs"
+    },
+    "./audio": {
+      "types": "./audio.d.ts",
+      "import": "./js/audio.mjs",
+      "default": "./js/audio.mjs"
+    },
+    "./loader": {
+      "types": "./loader.d.ts",
+      "import": "./js/wasm-loader.mjs",
+      "default": "./js/wasm-loader.mjs"
+    },
+    "./worklet": "./js/addavalve-worklet.js",
+    "./wasm": "./dist/addavalve.wasm",
+    "./package.json": "./package.json",
+    "./edit": {
+      "types": "./edit.d.ts",
+      "import": "./js/edit.mjs",
+      "default": "./js/edit.mjs"
+    },
+    "./wav": {
+      "types": "./wav.d.ts",
+      "import": "./js/wav.mjs",
+      "default": "./js/wav.mjs"
+    }
+  },
+  "files": [
+    "js/",
+    "dist/addavalve.wasm",
+    "platform/juce_platform.h",
+    "shim/juce/",
+    "third_party/juce-8.0.8/",
+    "third_party/juce-8.0.8.sha256",
+    "upstream/",
+    "wasm/",
+    "build/",
+    "test/",
+    "index.d.ts",
+    "audio.d.ts",
+    "loader.d.ts",
+    "VERSION",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "AGENTS.md",
+    "edit.d.ts",
+    "lib/",
+    "test/test-edit.mjs",
+    "test/check-api-surface.mjs",
+    "wav.d.ts",
+    "test/test-wav.mjs",
+    "include/",
+    "dist/native/",
+    "build/build-native.mjs",
+    "test/native-test.cpp",
+    "tools/",
+    "test/null-test.mjs",
+    "test/test-crossbackend.mjs"
+  ],
+  "scripts": {
+    "build": "node build/build.mjs",
+    "test": "node test/test-engine.mjs",
+    "verify": "node build/check-boundary.mjs && node test/test-engine.mjs && node test/test-edit.mjs && node test/test-wav.mjs && node test/check-api-surface.mjs && node test/null-test.mjs --selftest && node build/build-native.mjs && node test/test-crossbackend.mjs",
+    "verify:upstream": "node build/verify-upstream.mjs",
+    "verify:juce": "node build/verify-third-party.mjs",
+    "sync": "node build/sync-to-3d.mjs",
+    "test:api": "node test/check-api-surface.mjs",
+    "diag:alias": "node test/diag-alias.mjs",
+    "diag:channels": "node test/diag-channels.mjs",
+    "test:edit": "node test/test-edit.mjs",
+    "test:wav": "node test/test-wav.mjs",
+    "build:native": "node build/build-native.mjs",
+    "test:native": "node build/build-native.mjs",
+    "render": "node tools/render-wav.mjs",
+    "test:null": "node test/null-test.mjs --selftest",
+    "test:crossbackend": "node test/test-crossbackend.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "audio",
+    "dsp",
+    "saturation",
+    "tube",
+    "vacuum-tube",
+    "webassembly",
+    "wasm",
+    "audioworklet",
+    "juce",
+    "vst-alternative",
+    "vu-meter"
+  ],
+  "license": "AGPL-3.0-or-later",
+  "sideEffects": false
+}

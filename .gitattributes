@@ -1,0 +1,8 @@
+# 引擎库里这几层是「逐字节原文」：upstream（上游 DSP）、third_party（JUCE）、
+# platform/shim（容器与接线）。core.autocrlf 会在检出时把它们改成 CRLF，
+# 导致 build\verify-upstream.mjs / verify-third-party.mjs 的 sha256 校验失败。
+# -text = 原样存储、原样检出。
+engine/upstream/**    -text
+engine/third_party/** -text
+engine/platform/**    -text
+engine/shim/**        -text

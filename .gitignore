@@ -1,5 +1,6 @@
 # Build outputs
 build/
+!engine/build/
 build-*/
 out/
 _CPack_Packages/
