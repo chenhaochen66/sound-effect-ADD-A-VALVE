@@ -271,7 +271,7 @@ node tools\null-test.mjs A.wav B.wav         # 零差对比（+ --json）
 
 ## 8. 环境
 
-- zig `0.12.0-dev.1286+cc394431a`（`D:\ADD-A-VALVE-ENGINE\toolchain\zig\zig.exe`）
+- zig `0.12.0-dev.1286+cc394431a`（**`D:\tools\zig\zig.exe`**，已加入用户 PATH）
 - Node `v24.16.0`
 - Blender 4.5.14（MCP 连接；**改前先 `bpy.data.filepath` 确认打开的是目标 .blend**）
 - 静态服务器 `node server.js 8787`
@@ -412,6 +412,7 @@ python -m cmake --build D:\ADD-A-VALVE-FIX\build-msvc --config Release --paralle
 glue 不再是障碍。**改完必须回归**：wasm 92,733 B 不变、引擎测试 25/25、api-surface 20/20、
 原生自测 21/21、外接模式 ctest 2/2，而且重编后的 DLL 渲染同一首歌与改前**逐字节相同**
 （`1F90F56E…031C`）——说明这个宏改动零行为影响。
+
 
 
 

@@ -1,0 +1,12 @@
+# 构建产物一律不进 git：wasm / DLL / 导入库 / 自测 exe 都由这里的脚本现场生成
+dist/
+build/zig-global/
+build/zig-local/
+build/nulltest/
+build/zc/
+build/*.exe
+build/*.o
+build/*.obj
+build/*.lib
+build/*.pdb
+*.pdb
