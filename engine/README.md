@@ -22,7 +22,7 @@
 - **L1 JUCE DSP 逐字节不改**：`third_party/juce-8.0.8/` 36 个文件与 vendoring 记录一致（清单 `third_party/juce-8.0.8.sha256`，校验 `build/verify-third-party.mjs`）。
 - **L2 平台层只放容器/声明**：`platform/juce_platform.h` 头注释写明「禁止任何滤波 / 过采样 / 平滑 / 延迟算法」（`platform/juce_platform.h:1-9`），判据是关键词扫描（`build/check-boundary.mjs:39-56`）。
 - **shim 只做接线**：`shim/juce/JuceHeader.h` 只允许 `#pragma once` 与 `#include`（`build/check-boundary.mjs:20-36`）。
-- 产物 `dist/addavalve.wasm` **92,733 B**（含 DC 阻断器 double 精度修复），引擎延迟 **59.5 样本**（分数延迟，线性插值）。
+- 产物 `dist/addavalve.wasm` **96,352 B**（含 DC 阻断器 double 精度修复 + 出口前视限幅），引擎延迟 **59.5 + round(1.5 ms × 采样率)** 样本：44.1k = 125.5，48k = 131.5，96k = 203.5（前视限幅器贡献 66/72/144）。
 
 ## 30 秒上手
 
@@ -41,7 +41,7 @@ const left  = new Float32Array(48000); // 1 秒 · 填你自己的素材
 const right = new Float32Array(48000);
 const { channels, meter } = engine.processBuffer([left, right], { chunkFrames: 512 });
 
-console.log(engine.latencySamples); // 59.5
+console.log(engine.latencySamples); // 44.1k 下 125.5（含限幅器前视 66）
 console.log(meter.rmsDb, meter.peakDb, meter.clipped);
 engine.destroy();                   // 必调：实例池只有 8 个槽位
 ```
@@ -151,7 +151,7 @@ ADD-A-VALVE-ENGINE/
 | `.channels` / `.maxBlockSize` / `.sampleRate` | `number` | 只读快照 | 分配缓冲 |
 | `.params` | `object` | 当前生效参数（已 clamp） | 读回给 UI |
 | `.handle` | `number` | wasm 实例句柄，`>=0` 表示有效；`-1` 表示已销毁 | 调试/自检 |
-| `.get latencySamples` | `number` | 引擎上报延迟，48 kHz 下为 59.5（`js/engine.mjs:190`） | 宿主补偿干路 |
+| `.get latencySamples` | `number` | 引擎上报延迟 = 59.5 + 限幅前视；48 kHz 下 131.5（`js/engine.mjs:205`） | 宿主补偿干路 |
 | `.get latencySeconds` | `number` | `latencySamples / sampleRate`（`:91`） | 时间域对齐 |
 | `.get maxBlock` | `number` | wasm 侧实际块上限（`:92`） | 校验分块 |
 | `.prepare(sampleRate, maxBlockSize?)` | `=> this` | 采样率/块大小变化时重建 DSP，**保留参数**（`:70-78`，末尾重投 `setParams`） | 设备换采样率、宿主改 buffer size |
@@ -476,3 +476,4 @@ node test\null-test.mjs --selftest             # 先证明工具自己能判对
 - **JUCE 8.0.8** 为 AGPLv3 / 商业双授权；`third_party/` 保留原始授权头（`upstream/THIRD_PARTY_NOTICES.txt`、`AGENTS.md:195`）。
 - **本库整体以 AGPL-3.0-or-later 分发**。
 - 不得静默修改许可。分发时须同时保留上游与本库的授权声明、以及「上游授权来源」这一事实。
+
