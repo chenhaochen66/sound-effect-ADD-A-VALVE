@@ -906,7 +906,8 @@ async function selftest() {
     {
       const Src = loadWav(src);
       const s5r = compare(Src, A, { target: -60, maxLag: 4096 });
-      check('S5 真实链路 · src→p1 量到 lag ≈ 2×59.5 = 119 样本', Math.abs(s5r.align.lag - 119) <= 1,
+      const stageLat = 59.5 + Math.round(0.0015 * Src.sampleRate);   // 引擎延迟 + 限幅前视
+      check(`S5 真实链路 · src→p1 量到 lag ≈ 2×(59.5+前视) = ${2 * stageLat} 样本`, Math.abs(s5r.align.lag - 2 * stageLat) <= 1,
         `lag ${s5r.align.lag} · NCC ${s5r.align.ncc.toFixed(4)}`);
       check('S5 真实链路 · 对齐后残余优于 lag=0',
         s5r.residual.db < s5r.atZero.db, `对齐 ${fmtDb(s5r.residual.db)} dB vs lag=0 ${fmtDb(s5r.atZero.db)} dB`);
@@ -1006,3 +1007,4 @@ main().then((code) => process.exit(code)).catch((err) => {
   console.error(`[null-test] 失败：${err && err.message ? err.message : err}`);
   process.exit(2);
 });
+

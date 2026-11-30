@@ -215,7 +215,7 @@ async function main() {
     }
   };
 
-  check('ABI 版本自报为 4', engine.abiVersion === 4, `abiVersion=${engine.abiVersion}`);
+  check('ABI 版本自报为 5', engine.abiVersion === 5, `abiVersion=${engine.abiVersion}`);
   check('实例池容量自报为 8', ValveEngine.maxInstances === 8, `maxInstances=${ValveEngine.maxInstances}`);
   check('存活实例数可查', ValveEngine.instanceCount >= 1, `instanceCount=${ValveEngine.instanceCount}`);
 
@@ -260,3 +260,5 @@ main().catch((err) => {
   console.error('测试崩溃：', err);
   process.exit(1);
 });
+
+

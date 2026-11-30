@@ -36,7 +36,7 @@ extern "C" {
 #define AAV_VERSION_MAJOR 1
 #define AAV_VERSION_MINOR 0
 #define AAV_VERSION_PATCH 0
-#define AAV_ABI_VERSION   4
+#define AAV_ABI_VERSION   5
 
 /* ---- 错误码 -------------------------------------------------------------- */
 enum AAVError
@@ -84,6 +84,16 @@ void  aav_meter(int handle, float* out);
 float* aav_scratch(int handle, int floats);
 /* 计量缓冲指针（5 个 float，等价于 aav_meter 的零拷贝版本）。 */
 float* aav_meter_ptr(int handle);
+
+/* ---- 出口前视限幅器（L2b，默认开启）------------------------------------- */
+/*  上游的饱和级是不对称的：character > 0 时负半周极限是 -1.658 * 0.82 ≈ -1.36，
+    出口没有上限就会硬削波（听感 = 破音）。这一级把峰值压到 ceiling 以下，
+    对没超过 ceiling 的素材完全透明。默认 ceiling = -0.3 dBFS、开启。
+    延迟固定 1.5 ms（44.1k = 66 样本），已计入 aav_latency()；关闭限幅不改变延迟。 */
+int   aav_limiter_enabled(int handle);          /* 1 = 开（默认），0 = 关 */
+void  aav_set_limiter(int handle, int enabled, float ceilingDb);  /* ceilingDb ∈ [-24, 0] */
+int   aav_limiter_latency(int handle);          /* 限幅器自身贡献的样本数 */
+float aav_limiter_reduction(int handle);        /* 最近一块的最大衰减（正数 dB，0 = 没压） */
 
 /* ---- 全局状态 ------------------------------------------------------------ */
 /* 该实例自创建以来是否发生过处理链发散（1 = 是；库已自动复位并静音该块） */
@@ -141,3 +151,4 @@ int   aav_wav_tag(void);
 #endif
 
 #endif /* ADD_A_VALVE_H */
+

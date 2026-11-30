@@ -16,7 +16,7 @@ import { instantiate } from './wasm-loader.mjs';
 export const AAV_VERSION = '1.0.0';
 
 /** 期望的 wasm ABI 版本（与 wasm 内 kAbiVersion 一致，加载时强校验） */
-export const AAV_ABI_VERSION = 4;
+export const AAV_ABI_VERSION = 5;
 
 /** 参数默认值（与上游 ValveParameters 初值一致） */
 export const DEFAULT_PARAMS = Object.freeze({
@@ -318,3 +318,4 @@ export class ValveEngine {
 }
 
 export { dBToGain };
+

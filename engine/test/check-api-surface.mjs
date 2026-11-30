@@ -67,7 +67,7 @@ check('全部入口的运行时导出覆盖 index.d.ts 的值声明', missing.le
 
 // ---- 3) 关键常量与运行行为 ----
 check('AAV_VERSION = 1.0.0', engine.AAV_VERSION === '1.0.0', engine.AAV_VERSION);
-check('AAV_ABI_VERSION = 4', engine.AAV_ABI_VERSION === 4, String(engine.AAV_ABI_VERSION));
+check('AAV_ABI_VERSION = 5', engine.AAV_ABI_VERSION === 5, String(engine.AAV_ABI_VERSION));
 check('AAV_ERROR 共 8 个码（OK + 7 类错误）', Object.keys(engine.AAV_ERROR).length === 8, Object.keys(engine.AAV_ERROR).join(','));
 check('PARAM_RANGE 与 LINEAR_RANGE 是同一对象', engine.PARAM_RANGE === engine.LINEAR_RANGE);
 check('DEFAULT_PARAMS 已冻结', Object.isFrozen(engine.DEFAULT_PARAMS));
@@ -104,3 +104,5 @@ check('wasm-loader.mjs 导出齐备', loaderNeed.every((n) => n in loader), load
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} 项通过`);
 process.exit(failed.length === 0 ? 0 : 1);
+
+

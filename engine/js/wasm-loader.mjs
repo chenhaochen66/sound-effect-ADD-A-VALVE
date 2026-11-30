@@ -50,7 +50,7 @@ function makeWasiImports(module) {
 }
 
 /** 期望的 wasm ABI 版本（wasm 侧 kAbiVersion；不一致直接拒绝加载） */
-export const AAV_ABI_VERSION = 4;
+export const AAV_ABI_VERSION = 5;
 
 /** 实例化并做 ABI 校验 */
 export async function instantiate(source) {
@@ -71,3 +71,4 @@ export function getExports() {
   if (!EXPORTS) throw new Error('[add-a-valve] 先 instantiate()');
   return EXPORTS;
 }
+

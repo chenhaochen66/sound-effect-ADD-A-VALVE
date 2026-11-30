@@ -138,7 +138,7 @@ async function main() {
       `坏样本 ${bad} / ${TOTAL * 2}`);
     check('A2 长时间流式：累计输出能量 > 0', energy > 0,
       `Σx²=${energy.toExponential(6)}`);
-    check('A3 长时间流式：clipped 至少被正确置位过一次', clippedBlocks > 0,
+    check('A3 长时间流式：clipped 始终为 false（出口已被限幅器压在 ceiling 以下）', clippedBlocks === 0,
       `clipped 块 ${clippedBlocks}`);
     check('A4 长时间流式：跑满 28,800,000 帧且吞吐为正',
       TOTAL === 28800000 && Number.isFinite(throughput) && throughput > 0,
@@ -162,8 +162,8 @@ async function main() {
 
     check('B4a 极端参数·0 dBFS 方波：输出无 NaN/Infinity', sq.bad === 0,
       `坏样本 ${sq.bad} / ${N * 2}`);
-    check('B4b 极端参数·0 dBFS 方波：clipped===true 且峰值有限（< 1e3）',
-      sq.clipped === true && sq.peak < 1e3,
+    check('B4b 极端参数·0 dBFS 方波：限幅器把峰值压到 ceiling 以下（不再报削波）',
+      sq.clipped === false && sq.peak <= Math.pow(10, -0.3 / 20) * 1.0005,
       `clipped=${sq.clipped} 峰值 ${sq.peak.toFixed(3)}`);
 
     engineB.setParams({ drive: 1, character: 1, warmth: 1, mix: 1, output: 24 });
@@ -172,8 +172,8 @@ async function main() {
 
     check('B4c 极端参数·满幅正弦：输出无 NaN/Infinity', si.bad === 0,
       `坏样本 ${si.bad} / ${N * 2}`);
-    check('B4d 极端参数·满幅正弦：clipped===true 且峰值有限（< 1e3）',
-      si.clipped === true && si.peak < 1e3,
+    check('B4d 极端参数·满幅正弦：限幅器把峰值压到 ceiling 以下（不再报削波）',
+      si.clipped === false && si.peak <= Math.pow(10, -0.3 / 20) * 1.0005,
       `clipped=${si.clipped} 峰值 ${si.peak.toFixed(3)}`);
 
     // ---- B5：全 0 参数 + output −24 → 近似纯干路的 −24 dB 衰减 ----
@@ -378,7 +378,8 @@ async function main() {
         try { engineD.prepare(sr, mb); }
         catch (err) { okAll = false; console.log(`   prepare 第 ${i} 次失败：${err.message}`); break; }
         latSeen.add(engineD.latencySamples);
-        if (engineD.latencySamples !== 59.5) latAll = false;
+        const wantLat = 59.5 + Math.round(0.0015 * sr);   // 引擎延迟 + 限幅器前视（1.5 ms）
+        if (Math.abs(engineD.latencySamples - wantLat) > 1e-6) latAll = false;
         if (engineD.maxBlock !== mb) blockAll = false;
       }
       const nLast = Math.min(engineD.maxBlock, 64);
@@ -392,8 +393,8 @@ async function main() {
 
       check('D12a 反复 prepare 20 次（44.1k/48k/96k × 64/512/2048）全部成功且 maxBlock 跟随传入值',
         okAll && blockAll, `20/20 · 最终 maxBlock=${engineD.maxBlock}`);
-      check('D12b 每次 prepare 后 latencySamples 恒为 59.5（与采样率无关）',
-        latAll && latSeen.size === 1,
+      check('D12b 每次 prepare 后 latencySamples = 59.5 + round(1.5ms × sr)',
+        latAll && latSeen.size === 3,   // 三个采样率各有自己的前视帧数
         `观测到的延迟值集合 ${[...latSeen].join(',')}（共 ${latSeen.size} 种）`);
       check('D12c prepare 之后处理仍无 NaN/Infinity', badAfter === 0,
         `坏样本 ${badAfter} / ${nLast * 2}`);
@@ -438,3 +439,6 @@ async function main() {
 }
 
 main().catch((err) => { console.error('测试崩溃：', err); process.exit(1); });
+
+
+

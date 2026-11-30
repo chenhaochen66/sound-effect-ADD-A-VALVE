@@ -17,7 +17,7 @@ namespace aav
 constexpr int kVersionMajor = 1;
 constexpr int kVersionMinor = 0;
 constexpr int kVersionPatch = 0;
-constexpr int kAbiVersion   = 4;
+constexpr int kAbiVersion   = 5;   // 5：出口前视限幅器 + aav_latency 含其延迟
 
 // ---- 容量 ----------------------------------------------------------------
 constexpr int kMaxInstances  = 8;   // DSP 实例池
@@ -40,3 +40,4 @@ enum AavError : int
 };
 
 } // namespace aav
+

@@ -91,12 +91,13 @@ int main()
     check (handle >= 0, "实例创建");
     if (handle < 0) { std::printf ("无法继续\n"); return 1; }
 
-    /* ---- 1) 延迟 ---- */
+    /* ---- 1) 延迟 = 上游过采样延迟 + 限幅器前视 ---- */
+    const double kWantLatency = 59.5 + static_cast<double> (std::lround (0.0015 * kSR));
     {
         const float lat = aav_latency (handle);
         char d[64];
-        std::snprintf (d, sizeof d, "latency=%.3f", static_cast<double> (lat));
-        check (std::fabs (static_cast<double> (lat) - 59.5) < 0.01, "延迟 = 59.5 样本", d);
+        std::snprintf (d, sizeof d, "latency=%.3f（期望 %.3f）", static_cast<double> (lat), kWantLatency);
+        check (std::fabs (static_cast<double> (lat) - kWantLatency) < 0.01, "延迟 = 59.5 + round(1.5ms×sr)", d);
     }
 
     /* ---- 2) 脉冲：实测延迟与上报一致，分数延迟摊在两个相邻点 ---- */
@@ -117,8 +118,8 @@ int main()
 
         const int measured = peak - 1000;
         char d[96];
-        std::snprintf (d, sizeof d, "实测 %d / 上报 59.50", measured);
-        check (std::abs (measured - 59) <= 1, "上报延迟与实测一致（±1 样本）", d);
+        std::snprintf (d, sizeof d, "实测 %d / 上报 %.2f", measured, kWantLatency);
+        check (std::fabs (static_cast<double> (measured) - kWantLatency) <= 1.0, "上报延迟与实测一致（±1 样本）", d);
 
         const double sum = std::fabs (out[0][static_cast<size_t> (peak - 1)])
                          + std::fabs (out[0][static_cast<size_t> (peak)])

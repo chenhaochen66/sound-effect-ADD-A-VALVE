@@ -119,6 +119,14 @@ export interface AavWasmExports {
     aav_reset(handle: number): void;
     /** 返回处理延迟（采样数）。 */
     aav_latency(handle: number): number;
+  /** 限幅器是否开启（1 = 开，默认）。 */
+  aav_limiter_enabled(handle: number): number;
+  /** 开关限幅器并设 ceiling（dBFS，[-24, 0]，默认 -0.3）。关闭不改变延迟。 */
+  aav_set_limiter(handle: number, enabled: number, ceilingDb: number): void;
+  /** 限幅器自身贡献的延迟（样本，1.5 ms）。 */
+  aav_limiter_latency(handle: number): number;
+  /** 最近一块的最大衰减（正数 dB，0 = 没压）。 */
+  aav_limiter_reduction(handle: number): number;
     /** 写入五档参数（归一值 + output dB）。 */
     aav_set_params(handle: number, drive: number, character: number, warmth: number, mix: number, outputDb: number): void;
     /** 返回该实例的块上限（帧）。 */

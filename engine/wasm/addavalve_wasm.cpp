@@ -18,6 +18,7 @@
 #include <JuceHeader.h>
 #include "ValveProcessor.h"
 #include "Metering.h"
+#include "aav_limiter.h"
 
 #include <cmath>
 #include <cstring>
@@ -44,6 +45,7 @@ inline void setError (int code) noexcept { gLastError = code; }
 struct Instance
 {
     ValveProcessor processor;
+    aav::LookaheadLimiter limiter;      // L2b：出口前视限幅（见 lib/aav_limiter.h）
     Metering metering;
     juce::AudioBuffer<float> work;      // plana 工作缓冲
     juce::AudioBuffer<float> meterTap;  // 计量副本（只读给 Metering）
@@ -99,6 +101,7 @@ int aav_create (int channels, double sampleRate, int maxBlockSize)
         inst->meterTap.clear();
 
         inst->processor.prepare (inst->sampleRate, block, ch);
+        inst->limiter.prepare (inst->sampleRate, ch, block);
         inst->metering.reset();
         inst->prepared = true;
 
@@ -148,6 +151,7 @@ int aav_prepare (int handle, double sampleRate, int maxBlockSize)
     inst->work.setSize (inst->channels, block);
     inst->meterTap.setSize (inst->channels, block);
     inst->processor.prepare (inst->sampleRate, block, inst->channels);
+    inst->limiter.prepare (inst->sampleRate, inst->channels, block);
     inst->metering.reset();
     inst->prepared = true;
     setError (AAV_OK);
@@ -160,6 +164,7 @@ void aav_reset (int handle)
     if (auto* inst = get (handle))
     {
         inst->processor.reset();
+        inst->limiter.reset();
         inst->metering.reset();
         setError (AAV_OK);
         return;
@@ -171,7 +176,8 @@ AAV_EXPORT_WASM("aav_latency")
 float aav_latency (int handle)
 {
     if (auto* inst = get (handle))
-        return inst->processor.getLatencyInSamples();
+        return inst->processor.getLatencyInSamples()
+             + static_cast<float> (inst->limiter.latencySamples());
     setError (AAV_NO_INSTANCE);
     return 0.0f;
 }
@@ -297,6 +303,11 @@ void aav_process_interleaved (int handle, float* interleaved, int frames)
         }
     }
 
+    // ★ 出口前视限幅（L2b）：上游不对称饱和在 character > 0 时负半周会超过满刻度
+    //   （极限 -1.36），出口没有上限就会硬削波。放在计量之前，所以 VU / clip 看到的是
+    //   真正送出去的电平。对没超过 ceiling 的素材完全透明（增益恒为 1）。
+    inst->limiter.process (view.getArrayOfWritePointers(), n);
+
     // 计量：上游 Metering 自己维护 fifo，这里喂同一块数据
     for (int c = 0; c < ch; ++c)
         std::memcpy (inst->meterTap.getWritePointer (c), view.getReadPointer (c),
@@ -387,6 +398,60 @@ float* aav_meter_ptr (int handle)
 }
 
 // ---------------------------------------------------------------------------
+//  出口前视限幅器（L2b）
+// ---------------------------------------------------------------------------
+AAV_EXPORT_WASM("aav_limiter_enabled")
+int aav_limiter_enabled (int handle)
+{
+    if (auto* inst = get (handle))
+    {
+        setError (AAV_OK);
+        return inst->limiter.isEnabled() ? 1 : 0;
+    }
+    setError (AAV_NO_INSTANCE);
+    return 0;
+}
+
+AAV_EXPORT_WASM("aav_set_limiter")
+void aav_set_limiter (int handle, int enabled, float ceilingDb)
+{
+    auto* inst = get (handle);
+    if (inst == nullptr) { setError (AAV_NO_INSTANCE); return; }
+    if (! std::isfinite (ceilingDb) || ceilingDb > 0.0f || ceilingDb < -24.0f)
+    {
+        setError (AAV_INVALID_PARAMS);
+        return;
+    }
+    inst->limiter.setEnabled (enabled != 0);
+    inst->limiter.setCeilingDb (ceilingDb);
+    setError (AAV_OK);
+}
+
+AAV_EXPORT_WASM("aav_limiter_latency")
+int aav_limiter_latency (int handle)
+{
+    if (auto* inst = get (handle))
+    {
+        setError (AAV_OK);
+        return inst->limiter.latencySamples();
+    }
+    setError (AAV_NO_INSTANCE);
+    return 0;
+}
+
+AAV_EXPORT_WASM("aav_limiter_reduction")
+float aav_limiter_reduction (int handle)
+{
+    if (auto* inst = get (handle))
+    {
+        setError (AAV_OK);
+        return inst->limiter.reductionDb();
+    }
+    setError (AAV_NO_INSTANCE);
+    return 0.0f;
+}
+
+// ---------------------------------------------------------------------------
 //  库元信息 & 错误读取
 // ---------------------------------------------------------------------------
 
@@ -440,4 +505,8 @@ int aav_abi_version()
 }
 
 } // extern "C"
+
+
+
+
 
